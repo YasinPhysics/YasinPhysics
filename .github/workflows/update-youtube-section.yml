@@ -1,0 +1,127 @@
+name: Update YouTube Videos Section
+
+on:
+  push:
+    paths:
+      - '.github/workflows/update-youtube-section.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Replace YouTube section
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path('index.html')
+          text = path.read_text(encoding='utf-8')
+
+          new_section = r'''<!-- YouTube Videos Section -->
+<section id="videos" class="videos-section">
+  <h2>YouTube Videos &amp; Lectures</h2>
+
+  <div class="brief-intro">
+    <p>
+      Explore educational videos, physics lectures, science documentaries, and science communication from Scientophile on YouTube. Follow both channels for new content, lectures, and science-focused videos.
+    </p>
+  </div>
+
+  <div class="videos-grid">
+    <div class="video-card">
+      <div class="video-thumbnail channel-thumbnail">
+        <div class="channel-icon"><i class="fab fa-youtube"></i></div>
+        <span class="channel-label">Scientophile Academy</span>
+        <a href="https://www.youtube.com/@ScientophileAcademy" target="_blank" rel="noopener noreferrer" class="play-overlay" aria-label="Visit Scientophile Academy on YouTube">
+          <i class="fab fa-youtube"></i>
+        </a>
+      </div>
+      <h3 class="video-title">
+        <a href="https://www.youtube.com/@ScientophileAcademy" target="_blank" rel="noopener noreferrer">
+          Scientophile Academy
+        </a>
+      </h3>
+      <p class="video-desc">
+        Educational lectures and learning-focused physics and science content from Scientophile Academy.
+      </p>
+      <p class="video-meta">Visit channel on YouTube →</p>
+    </div>
+
+    <div class="video-card">
+      <div class="video-thumbnail channel-thumbnail">
+        <div class="channel-icon"><i class="fab fa-youtube"></i></div>
+        <span class="channel-label">Scientophile</span>
+        <a href="https://www.youtube.com/@scientophile" target="_blank" rel="noopener noreferrer" class="play-overlay" aria-label="Visit Scientophile on YouTube">
+          <i class="fab fa-youtube"></i>
+        </a>
+      </div>
+      <h3 class="video-title">
+        <a href="https://www.youtube.com/@scientophile" target="_blank" rel="noopener noreferrer">
+          Scientophile
+        </a>
+      </h3>
+      <p class="video-desc">
+        Science popularization, physics, astronomy, documentaries, and engaging science content from Scientophile.
+      </p>
+      <p class="video-meta">Visit channel on YouTube →</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .channel-thumbnail {
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    position: relative;
+    background: linear-gradient(135deg, rgba(124,58,237,0.28), rgba(192,132,252,0.12));
+  }
+
+  .channel-icon {
+    font-size: 4rem;
+    line-height: 1;
+    color: #ff4b4b;
+  }
+
+  .channel-label {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #f3e8ff;
+  }
+
+  .channel-thumbnail .play-overlay {
+    opacity: 0;
+  }
+
+  .channel-thumbnail:hover .play-overlay,
+  .channel-thumbnail:focus-within .play-overlay {
+    opacity: 1;
+  }
+</style>
+'''
+
+          pattern = r'<!-- YouTube Videos Section -->.*?(?=<!-- Science Projects Section -->)'
+          updated, count = re.subn(pattern, new_section + '\n', text, count=1, flags=re.S)
+          if count != 1:
+              raise SystemExit('YouTube section marker not found')
+
+          path.write_text(updated, encoding='utf-8')
+          PY
+
+      - name: Commit website changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html .github/workflows/update-youtube-section.yml
+          git commit -m "Update YouTube Videos & Lectures section"
+          git push
